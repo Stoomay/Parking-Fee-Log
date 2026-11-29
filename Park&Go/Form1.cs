@@ -14,10 +14,33 @@ namespace Park_Go
 {
     public partial class Form1 : Form
     {
-
         DateTime timeIn;
         DateTime timeOut;
         Class1 class1 = new Class1();
+
+
+        private void SearchRecords()
+        {
+            string searchText = tbSearch.Text.Trim();
+
+            bool isPlaceholder = searchText == tbSearch.Tag.ToString();
+
+            if (isPlaceholder)
+            {
+                searchText = "";
+            }
+
+            foreach (DataGridViewRow row in dataGridView1.Rows)
+            {
+                if (row.IsNewRow)
+                    continue;
+
+                string plateNo = row.Cells[0].Value?.ToString() ?? "";
+
+                row.Visible = string.IsNullOrEmpty(searchText) ||
+                              plateNo.IndexOf(searchText, StringComparison.OrdinalIgnoreCase) >= 0;
+            }
+        }
 
         private void UpdateFeePreview()
         {
@@ -148,15 +171,26 @@ namespace Park_Go
 
                 if (result == DialogResult.Yes)
                 {
-                    dataGridView1.Rows.RemoveAt(
-                        dataGridView1.SelectedRows[0].Index
-                    );
+                    for (int i = dataGridView1.Rows.Count - 1; i >= 0; i--)
+                    {
+                        if (dataGridView1.Rows[i].Selected &&
+                            !dataGridView1.Rows[i].IsNewRow)
+                        {
+                            dataGridView1.Rows.RemoveAt(i);
+                        }
+                    }
                 }
             }
             else
             {
                 MessageBox.Show("Please select a record to delete.");
             }
+        }
+
+
+        private void tbSearch_TextChanged(object sender, EventArgs e)
+        {
+            SearchRecords();
         }
     }
 }
