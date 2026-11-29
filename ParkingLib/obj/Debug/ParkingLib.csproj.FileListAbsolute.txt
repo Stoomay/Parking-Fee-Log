@@ -1,6 +1,0 @@
-C:\Users\Stoomay\Desktop\ParkingFeeLog-main\Park&Go\ParkingLib\bin\Debug\ParkingLib.dll
-C:\Users\Stoomay\Desktop\ParkingFeeLog-main\Park&Go\ParkingLib\bin\Debug\ParkingLib.pdb
-C:\Users\Stoomay\Desktop\ParkingFeeLog-main\Park&Go\ParkingLib\obj\Debug\ParkingLib.csproj.AssemblyReference.cache
-C:\Users\Stoomay\Desktop\ParkingFeeLog-main\Park&Go\ParkingLib\obj\Debug\ParkingLib.csproj.CoreCompileInputs.cache
-C:\Users\Stoomay\Desktop\ParkingFeeLog-main\Park&Go\ParkingLib\obj\Debug\ParkingLib.dll
-C:\Users\Stoomay\Desktop\ParkingFeeLog-main\Park&Go\ParkingLib\obj\Debug\ParkingLib.pdb
