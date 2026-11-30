@@ -74,6 +74,7 @@
             this.tbTimeOut.TabIndex = 10;
             this.tbTimeOut.Tag = "Time-Out (00:00)";
             this.tbTimeOut.Text = "Time-Out (00:00)";
+            this.tbTimeOut.TextChanged += new System.EventHandler(this.UpdateTextBox_TextChanged);
             // 
             // tbTimeIn
             // 
@@ -85,6 +86,7 @@
             this.tbTimeIn.TabIndex = 9;
             this.tbTimeIn.Tag = "Time-In (00:00)";
             this.tbTimeIn.Text = "Time-In (00:00)";
+            this.tbTimeIn.TextChanged += new System.EventHandler(this.UpdateTextBox_TextChanged);
             // 
             // panelOutput
             // 
@@ -105,6 +107,7 @@
             this.Output.Size = new System.Drawing.Size(85, 42);
             this.Output.TabIndex = 0;
             this.Output.Text = "  0 hours \r\nFee: ₱0.00";
+            this.Output.TextChanged += new System.EventHandler(this.Output_TextChanged);
             // 
             // tbPlateNo
             // 
@@ -116,6 +119,7 @@
             this.tbPlateNo.TabIndex = 12;
             this.tbPlateNo.Tag = "Plate No.";
             this.tbPlateNo.Text = "Plate No.";
+            this.tbPlateNo.TextChanged += new System.EventHandler(this.UpdateTextBox_TextChanged);
             // 
             // label3
             // 
@@ -138,6 +142,7 @@
             this.btnUpdate.TabIndex = 14;
             this.btnUpdate.Text = "Update";
             this.btnUpdate.UseVisualStyleBackColor = false;
+            this.btnUpdate.Click += new System.EventHandler(this.btnUpdate_Click);
             // 
             // UpdateForm
             // 

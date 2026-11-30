@@ -1,10 +1,11 @@
-﻿using System.Globalization;
-using ParkingLib;
+﻿using ParkingLib;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -83,7 +84,6 @@ namespace Park_Go
             InitializeComponent();
             cbVehicle.Items.Insert(0, "Select Vehicle");
             cbVehicle.SelectedIndex = 0;
-
         }
         private void TextBox_Enter(object sender, EventArgs e)
         {
@@ -206,7 +206,9 @@ namespace Park_Go
                         plateNo,
                         vehicle,
                         hours,
-                        "₱" + fee.ToString("0.00")
+                        "₱" + fee.ToString("0.00"),
+                        tbTimeIn.Text,
+                        tbTimeOut.Text
                     );
 
                     MessageBox.Show("Added to the Fee\n\nShow Receipt",
@@ -295,6 +297,153 @@ namespace Park_Go
         private void btnClear_Click(object sender, EventArgs e)
         {
             ClearInput();
+        }
+
+        private void btnExport_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (dataGridView1.Rows.Count == 0 ||
+                    (dataGridView1.Rows.Count == 1 && dataGridView1.Rows[0].IsNewRow))
+                {
+                    MessageBox.Show(
+                        "There are no records to export!",
+                        "Export Logs",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information
+                    );
+                    return;
+                }
+
+                string folderPath = Path.Combine(
+                    Application.StartupPath,
+                    "Parking Logs"
+                );
+
+                Directory.CreateDirectory(folderPath);
+
+                string date = DateTime.Now.ToString("yyyy-MM-dd");
+                string fileName = "ParkingLog_" + date + ".txt";
+                string filePath = Path.Combine(folderPath, fileName);
+
+                int count = 2;
+
+                while (File.Exists(filePath))
+                {
+                    fileName = "ParkingLog_" + date + " (" + count + ").txt";
+                    filePath = Path.Combine(folderPath, fileName);
+                    count++;
+                }
+
+                using (StreamWriter writer = new StreamWriter(filePath))
+                {
+                    writer.WriteLine("========================================");
+                    writer.WriteLine("          PARK&GO TRANSACTION LOG");
+                    writer.WriteLine("========================================");
+                    writer.WriteLine();
+                    writer.WriteLine("Export Date: " + DateTime.Now.ToString("MMMM dd, yyyy"));
+                    writer.WriteLine("Export Time: " + DateTime.Now.ToString("hh:mm tt"));
+
+                    int totalRecords = 0;
+
+                    foreach (DataGridViewRow row in dataGridView1.Rows)
+                    {
+                        if (!row.IsNewRow)
+                            totalRecords++;
+                    }
+
+                    writer.WriteLine("Total Records: " + totalRecords);
+                    writer.WriteLine();
+
+                    int transactionNumber = 1;
+
+                    foreach (DataGridViewRow row in dataGridView1.Rows)
+                    {
+                        if (row.IsNewRow)
+                            continue;
+
+                        writer.WriteLine("========================================");
+                        writer.WriteLine("TRANSACTION #" + transactionNumber);
+                        writer.WriteLine("----------------------------------------");
+                        writer.WriteLine("Plate Number : " + row.Cells[0].Value);
+                        writer.WriteLine("Vehicle Type : " + row.Cells[1].Value);
+                        writer.WriteLine("Hours        : " + row.Cells[2].Value);
+                        writer.WriteLine("Fee          : " + row.Cells[3].Value);
+                        writer.WriteLine();
+
+                        transactionNumber++;
+                    }
+
+                    writer.WriteLine("========================================");
+                    writer.WriteLine("             END OF LOG");
+                    writer.WriteLine("========================================");
+                }
+
+                MessageBox.Show(
+                    "Logs exported successfully!\n\nSaved as: " + fileName,
+                    "Export Successful",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information
+                );
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Something went wrong while exporting the logs.\n\n" + ex.Message,
+                    "Export Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                );
+            }
+        }
+
+        private void btnUpdate_Click(object sender, EventArgs e)
+        {
+            if (dataGridView1.SelectedRows.Count == 0)
+            {
+                MessageBox.Show("Please select a record to update.");
+                return;
+            }
+
+            DataGridViewRow row = dataGridView1.SelectedRows[0];
+
+            UpdateForm updateForm = new UpdateForm();
+
+            updateForm.LoadRecord(
+            row.Cells[0].Value.ToString(),
+            row.Cells["colTimeIn"].Value.ToString(),
+            row.Cells["colTimeOut"].Value.ToString(),
+            row.Cells[1].Value.ToString()
+            );
+
+            if (updateForm.ShowDialog() == DialogResult.OK)
+            {
+                string plateNo = updateForm.UpdatedPlateNo;
+                string timeInText = updateForm.UpdatedTimeIn;
+                string timeOutText = updateForm.UpdatedTimeOut;
+
+                DateTime timeIn = DateTime.ParseExact(
+                    timeInText, "HH:mm", CultureInfo.InvariantCulture);
+
+                DateTime timeOut = DateTime.ParseExact(
+                    timeOutText, "HH:mm", CultureInfo.InvariantCulture);
+
+                int hours = class1.CalculateHours(timeIn, timeOut);
+                double fee = class1.CalculateFee(hours, row.Cells[1].Value.ToString());
+
+                row.Cells[0].Value = plateNo;
+                row.Cells[2].Value = hours;
+                row.Cells[3].Value = "₱" + fee.ToString("0.00");
+                row.Cells["colTimeIn"].Value = timeInText;
+                row.Cells["colTimeOut"].Value = timeOutText;
+
+                MessageBox.Show("Record updated successfully!");
+            }
+        }
+
+        private void dataGridView1_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        {
+
         }
     }
 }
