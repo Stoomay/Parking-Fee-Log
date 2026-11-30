@@ -128,6 +128,7 @@ namespace Park_Go
             "₱" + fee.ToString("0.00")
             );
             dataGridView1.ClearSelection();
+            ClearInput();
         }
 
         private void Form1_Load(object sender, EventArgs e)
