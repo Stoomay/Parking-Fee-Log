@@ -115,84 +115,89 @@ namespace Park_Go
             this.ActiveControl = null;
         }
 
+
         private void btnAdd_Click(object sender, EventArgs e)
         {
-            DialogResult result = MessageBox.Show(
-            "Adding to the Fee Log",
-            "Confirm",
-             MessageBoxButtons.YesNo,
-             MessageBoxIcon.Information
-             );
-            if (result == DialogResult.Yes) 
+            try
             {
-                try
+                if (string.IsNullOrWhiteSpace(tbPlateNo.Text) ||
+                    tbPlateNo.Text == tbPlateNo.Tag.ToString())
                 {
-                    if (string.IsNullOrWhiteSpace(tbPlateNo.Text) ||
-                        tbPlateNo.Text == tbPlateNo.Tag.ToString())
-                    {
-                        MessageBox.Show("Please enter a Plate Number.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                        return;
-                    }
+                    MessageBox.Show("Please enter a Plate Number.",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
 
-                    if (cbVehicle.SelectedIndex <= -1 ||
-                        cbVehicle.Text == "Select Vehicle")
+                if (cbVehicle.SelectedIndex <= -1 ||
+                    cbVehicle.Text == "Select Vehicle")
+                {
+                    MessageBox.Show("Please select a Vehicle.",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+
+                if (tbTimeIn.Text == tbTimeIn.Tag.ToString() ||
+                    !DateTime.TryParseExact(
+                        tbTimeIn.Text,
+                        "HH:mm",
+                        CultureInfo.InvariantCulture,
+                        DateTimeStyles.None,
+                        out timeIn))
+                {
+                    MessageBox.Show("Invalid Time-In! Please use HH:mm format (e.g. 08:30).",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+
+                if (tbTimeOut.Text == tbTimeOut.Tag.ToString() ||
+                    !DateTime.TryParseExact(
+                        tbTimeOut.Text,
+                        "HH:mm",
+                        CultureInfo.InvariantCulture,
+                        DateTimeStyles.None,
+                        out timeOut))
+                {
+                    MessageBox.Show("Invalid Time-Out! Please use HH:mm format (e.g. 17:30).",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+
+                if (timeOut <= timeIn)
+                {
+                    MessageBox.Show("Time-Out must be later than Time-In.",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                    return;
+                }
+
+                foreach (DataGridViewRow row in dataGridView1.Rows)
+                {
+                    if (row.IsNewRow)
+                        continue;
+
+                    string existingPlateNo = row.Cells[0].Value?.ToString() ?? "";
+
+                    if (existingPlateNo.Equals(
+                        tbPlateNo.Text.Trim(),
+                        StringComparison.OrdinalIgnoreCase))
                     {
-                        MessageBox.Show("Please select a Vehicle.",
+                        MessageBox.Show("This Plate Number already exists!",
                         "Error", MessageBoxButtons.OK, MessageBoxIcon.Information);
                         return;
                     }
+                }
 
-                    if (tbTimeIn.Text == tbTimeIn.Tag.ToString() ||
-                        !DateTime.TryParseExact(
-                            tbTimeIn.Text,
-                            "HH:mm",
-                            CultureInfo.InvariantCulture,
-                            DateTimeStyles.None,
-                            out timeIn))
-                    {
-                        MessageBox.Show("Invalid Time-In! Please use HH:mm format (e.g. 08:30).",
-                        "Error", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                        return;
-                    }
+                // Show confirmation only after all validations pass
+                DialogResult result = MessageBox.Show(
+                    "Are you sure you want to add this record to the Fee Log?",
+                    "Confirm",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Information
+                );
 
-                    if (tbTimeOut.Text == tbTimeOut.Tag.ToString() ||
-                        !DateTime.TryParseExact(
-                            tbTimeOut.Text,
-                            "HH:mm",
-                            CultureInfo.InvariantCulture,
-                            DateTimeStyles.None,
-                            out timeOut))
-                    {
-                        MessageBox.Show("Invalid Time-Out! Please use HH:mm format (e.g. 17:30).",
-                        "Error", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                        return;
-                    }
-
-                    if (timeOut <= timeIn)
-                    {
-                        MessageBox.Show("Time-Out must be later than Time-In.",
-                        "Error", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
-                        return;
-                    }
-                    foreach (DataGridViewRow row in dataGridView1.Rows)
-                    {
-                        if (row.IsNewRow)
-                            continue;
-
-                        string existingPlateNo = row.Cells[0].Value?.ToString() ?? "";
-
-                        if (existingPlateNo.Equals(
-                            tbPlateNo.Text.Trim(),
-                            StringComparison.OrdinalIgnoreCase))
-                        {
-                            MessageBox.Show("This Plate Number already exists!",
-                            "Error", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                            return;
-                        }
-                    }
+                if (result == DialogResult.Yes)
+                {
                     string plateNo = tbPlateNo.Text;
                     string vehicle = cbVehicle.Text;
-
 
                     int hours = class1.CalculateHours(timeIn, timeOut);
                     double fee = class1.CalculateFee(hours, vehicle);
@@ -203,22 +208,25 @@ namespace Park_Go
                         hours,
                         "₱" + fee.ToString("0.00")
                     );
-                    MessageBox.Show("Added to the Fee Log\n\nShow Receipt",
+
+                    MessageBox.Show("Added to the Fee Log successfully!",
                     "Added!", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
                     dataGridView1.ClearSelection();
                     ClearInput();
                 }
-                catch (Exception ex)
-                {
-                    MessageBox.Show(
-                        "Something went wrong while adding the record.\n\n" + ex.Message,
-                        "Error",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Error
-                    );
-                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Something went wrong while adding the record.\n\n" + ex.Message,
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                );
             }
         }
+
 
         private void Form1_Load(object sender, EventArgs e)
         {
