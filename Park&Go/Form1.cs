@@ -1,4 +1,5 @@
-﻿using ParkingLib;
+﻿using System.Globalization;
+using ParkingLib;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -116,19 +117,107 @@ namespace Park_Go
 
         private void btnAdd_Click(object sender, EventArgs e)
         {
-            string plateNo = tbPlateNo.Text;
-            string vehicle = cbVehicle.Text;
-            int hours = class1.CalculateHours(timeIn, timeOut);
-            double fee = class1.CalculateFee(hours, vehicle);
+            DialogResult result = MessageBox.Show(
+            "Adding to the Fee Log",
+            "Confirm",
+             MessageBoxButtons.YesNo,
+             MessageBoxIcon.Information
+             );
+            if (result == DialogResult.Yes) 
+            {
+                try
+                {
+                    if (string.IsNullOrWhiteSpace(tbPlateNo.Text) ||
+                        tbPlateNo.Text == tbPlateNo.Tag.ToString())
+                    {
+                        MessageBox.Show("Please enter a Plate Number.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        return;
+                    }
 
-            dataGridView1.Rows.Add(
-            plateNo,
-            vehicle,
-            hours,
-            "₱" + fee.ToString("0.00")
-            );
-            dataGridView1.ClearSelection();
-            ClearInput();
+                    if (cbVehicle.SelectedIndex <= -1 ||
+                        cbVehicle.Text == "Select Vehicle")
+                    {
+                        MessageBox.Show("Please select a Vehicle.",
+                        "Error", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        return;
+                    }
+
+                    if (tbTimeIn.Text == tbTimeIn.Tag.ToString() ||
+                        !DateTime.TryParseExact(
+                            tbTimeIn.Text,
+                            "HH:mm",
+                            CultureInfo.InvariantCulture,
+                            DateTimeStyles.None,
+                            out timeIn))
+                    {
+                        MessageBox.Show("Invalid Time-In! Please use HH:mm format (e.g. 08:30).",
+                        "Error", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        return;
+                    }
+
+                    if (tbTimeOut.Text == tbTimeOut.Tag.ToString() ||
+                        !DateTime.TryParseExact(
+                            tbTimeOut.Text,
+                            "HH:mm",
+                            CultureInfo.InvariantCulture,
+                            DateTimeStyles.None,
+                            out timeOut))
+                    {
+                        MessageBox.Show("Invalid Time-Out! Please use HH:mm format (e.g. 17:30).",
+                        "Error", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        return;
+                    }
+
+                    if (timeOut <= timeIn)
+                    {
+                        MessageBox.Show("Time-Out must be later than Time-In.",
+                        "Error", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                        return;
+                    }
+                    foreach (DataGridViewRow row in dataGridView1.Rows)
+                    {
+                        if (row.IsNewRow)
+                            continue;
+
+                        string existingPlateNo = row.Cells[0].Value?.ToString() ?? "";
+
+                        if (existingPlateNo.Equals(
+                            tbPlateNo.Text.Trim(),
+                            StringComparison.OrdinalIgnoreCase))
+                        {
+                            MessageBox.Show("This Plate Number already exists!",
+                            "Error", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                            return;
+                        }
+                    }
+                    string plateNo = tbPlateNo.Text;
+                    string vehicle = cbVehicle.Text;
+
+
+                    int hours = class1.CalculateHours(timeIn, timeOut);
+                    double fee = class1.CalculateFee(hours, vehicle);
+
+                    dataGridView1.Rows.Add(
+                        plateNo,
+                        vehicle,
+                        hours,
+                        "₱" + fee.ToString("0.00")
+                    );
+                    MessageBox.Show("Added to the Fee Log\n\nShow Receipt",
+                    "Added!", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    dataGridView1.ClearSelection();
+                    ClearInput();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(
+                        "Something went wrong while adding the record.\n\n" + ex.Message,
+                        "Error",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error
+                    );
+                }
+            }
         }
 
         private void Form1_Load(object sender, EventArgs e)
@@ -195,7 +284,6 @@ namespace Park_Go
                 MessageBox.Show("Please select a record to delete.");
             }
         }
-
 
         private void tbSearch_TextChanged(object sender, EventArgs e)
         {
