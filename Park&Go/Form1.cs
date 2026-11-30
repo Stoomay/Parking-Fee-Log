@@ -32,7 +32,7 @@ namespace Park_Go
         {
             string searchText = tbSearch.Text.Trim();
 
-            bool isPlaceholder = searchText == tbSearch.Tag.ToString();
+            bool isPlaceholder = searchText == tbSearch.Tag.ToString(); 
 
             if (isPlaceholder)
             {
@@ -225,11 +225,6 @@ namespace Park_Go
                     MessageBoxIcon.Error
                 );
             }
-        }
-
-        private void Form1_Load(object sender, EventArgs e)
-        {
-            UpdateFeePreview();
         }
 
         private void cbVehicle_SelectedIndexChanged(object sender, EventArgs e)
