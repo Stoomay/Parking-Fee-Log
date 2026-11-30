@@ -188,7 +188,7 @@ namespace Park_Go
 
                 // Show confirmation only after all validations pass
                 DialogResult result = MessageBox.Show(
-                    "Are you sure you want to add this record to the Fee Log?",
+                    "Adding this to Fee Log",
                     "Confirm",
                     MessageBoxButtons.YesNo,
                     MessageBoxIcon.Information
@@ -209,7 +209,7 @@ namespace Park_Go
                         "₱" + fee.ToString("0.00")
                     );
 
-                    MessageBox.Show("Added to the Fee Log successfully!",
+                    MessageBox.Show("Added to the Fee\n\nShow Receipt",
                     "Added!", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                     dataGridView1.ClearSelection();
@@ -226,7 +226,6 @@ namespace Park_Go
                 );
             }
         }
-
 
         private void Form1_Load(object sender, EventArgs e)
         {
