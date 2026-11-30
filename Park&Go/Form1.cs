@@ -18,7 +18,15 @@ namespace Park_Go
         DateTime timeOut;
         Class1 class1 = new Class1();
 
-
+        private void ClearInput()
+        {
+            tbPlateNo.Text = tbPlateNo.Tag.ToString();
+            tbTimeIn.Text = tbTimeIn.Tag.ToString();
+            tbTimeOut.Text = tbTimeOut.Tag.ToString();
+            cbVehicle.Items.Remove("Select Vehicle");
+            cbVehicle.Items.Insert(0, "Select Vehicle");
+            cbVehicle.SelectedIndex = 0;
+        }
         private void SearchRecords()
         {
             string searchText = tbSearch.Text.Trim();
@@ -191,6 +199,11 @@ namespace Park_Go
         private void tbSearch_TextChanged(object sender, EventArgs e)
         {
             SearchRecords();
+        }
+
+        private void btnClear_Click(object sender, EventArgs e)
+        {
+            ClearInput();
         }
     }
 }
