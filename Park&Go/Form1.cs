@@ -211,9 +211,20 @@ namespace Park_Go
                         tbTimeOut.Text
                     );
 
-                    MessageBox.Show("Added to the Fee\n\nShow Receipt",
+                    MessageBox.Show("Added to the Fee\n\nProceed to view receipt",
                     "Added!", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    Form2 receipt = new Form2();
 
+                    receipt.LoadReceipt(
+                        plateNo,
+                        vehicle,
+                        tbTimeIn.Text,
+                        tbTimeOut.Text,
+                        hours,
+                        fee
+                    );
+
+                    receipt.ShowDialog();
                     dataGridView1.ClearSelection();
                     ClearInput();
                 }
@@ -437,13 +448,8 @@ namespace Park_Go
                 row.Cells["colTimeIn"].Value = timeInText;
                 row.Cells["colTimeOut"].Value = timeOutText;
 
-                MessageBox.Show("Record updated successfully!");
+                MessageBox.Show("Record updated successfully!", "Success",MessageBoxButtons.OK,MessageBoxIcon.Information);
             }
-        }
-
-        private void dataGridView1_CellContentClick(object sender, DataGridViewCellEventArgs e)
-        {
-
         }
     }
 }

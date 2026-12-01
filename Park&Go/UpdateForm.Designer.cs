@@ -159,6 +159,7 @@
             this.Controls.Add(this.label1);
             this.Name = "UpdateForm";
             this.Text = "UpdateForm";
+            this.Load += new System.EventHandler(this.UpdateForm_Load);
             this.panelOutput.ResumeLayout(false);
             this.panelOutput.PerformLayout();
             this.ResumeLayout(false);

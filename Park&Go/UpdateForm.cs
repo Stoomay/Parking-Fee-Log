@@ -104,5 +104,10 @@ namespace Park_Go
         {
             UpdateFeePreview();
         }
+
+        private void UpdateForm_Load(object sender, EventArgs e)
+        {
+
+        }
     }
 }
