@@ -276,7 +276,7 @@ namespace Park_Go
             if (dataGridView1.SelectedRows.Count > 0)
             {
                 DialogResult result = MessageBox.Show(
-                    "Are you sure you want to delete this record?",
+                    "Are you sure you want to delete the selected record(s)?",
                     "Confirm Delete",
                     MessageBoxButtons.YesNo,
                     MessageBoxIcon.Warning
@@ -284,13 +284,21 @@ namespace Park_Go
 
                 if (result == DialogResult.Yes)
                 {
-                    for (int i = dataGridView1.Rows.Count - 1; i >= 0; i--)
+                    // Store the selected rows before deleting
+                    List<DataGridViewRow> rowsToDelete = new List<DataGridViewRow>();
+
+                    foreach (DataGridViewRow row in dataGridView1.SelectedRows)
                     {
-                        if (dataGridView1.Rows[i].Selected &&
-                            !dataGridView1.Rows[i].IsNewRow)
+                        if (!row.IsNewRow)
                         {
-                            dataGridView1.Rows.RemoveAt(i);
+                            rowsToDelete.Add(row);
                         }
+                    }
+
+                    // Delete only the stored rows
+                    foreach (DataGridViewRow row in rowsToDelete)
+                    {
+                        dataGridView1.Rows.Remove(row);
                     }
                 }
             }
@@ -298,6 +306,7 @@ namespace Park_Go
             {
                 MessageBox.Show("Please select a record to delete.");
             }
+
         }
 
         private void tbSearch_TextChanged(object sender, EventArgs e)
@@ -414,6 +423,10 @@ namespace Park_Go
             {
                 MessageBox.Show("Please select a record to update.");
                 return;
+            }else if(dataGridView1.SelectedRows.Count >= 2) 
+            {
+                MessageBox.Show("Please select only one item to edit", "Information", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
             }
 
             DataGridViewRow row = dataGridView1.SelectedRows[0];
@@ -449,6 +462,124 @@ namespace Park_Go
                 row.Cells["colTimeOut"].Value = timeOutText;
 
                 MessageBox.Show("Record updated successfully!", "Success",MessageBoxButtons.OK,MessageBoxIcon.Information);
+            }
+        }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+            string[,] sampleData =
+        {
+        { "ABC 1234", "Car", "08:00", "11:00" },
+        { "XYZ 5678", "Motorcycle", "09:00", "11:00" },
+        { "DEF 9012", "Van", "07:00", "12:00" },
+        { "GHI 3456", "Car", "10:00", "14:00" },
+        { "JKL 7890", "Motorcycle", "08:00", "14:00" },
+        { "MNO 1234", "Car", "07:30", "10:30" },
+        { "PQR 5678", "Van", "08:00", "13:00" },
+        { "STU 9012", "Motorcycle", "09:15", "12:15" },
+        { "VWX 3456", "Car", "10:00", "15:30" },
+        { "YZA 7890", "Van", "06:30", "11:30" },
+        { "BCD 2468", "Motorcycle", "07:00", "09:00" },
+        { "EFG 1357", "Car", "08:45", "12:45" },
+        { "HIJ 8642", "Van", "09:00", "16:00" },
+        { "KLM 9753", "Motorcycle", "10:30", "14:30" },
+        { "NOP 1122", "Car", "06:00", "09:00" },
+        { "QRS 3344", "Van", "07:15", "12:15" },
+        { "TUV 5566", "Motorcycle", "08:30", "13:30" },
+        { "WXY 7788", "Car", "11:00", "17:00" },
+        { "ZAB 9900", "Van", "10:00", "14:00" },
+        { "CDE 2233", "Motorcycle", "06:45", "10:45" },
+        { "FGH 4455", "Car", "09:30", "16:30" },
+        { "IJK 6677", "Van", "08:15", "15:15" },
+        { "LMN 8899", "Motorcycle", "11:00", "16:00" },
+        { "OPQ 1010", "Car", "07:00", "13:00" },
+        { "RST 2020", "Van", "09:45", "17:45" },
+        { "UVW 3141", "Car", "06:00", "09:30" },
+        { "XYZ 2718", "Motorcycle", "07:15", "10:15" },
+        { "ABC 1618", "Van", "08:00", "14:00" },
+        { "DEF 1414", "Car", "09:30", "13:30" },
+        { "GHI 1212", "Motorcycle", "10:00", "12:00" },
+        { "JKL 3434", "Van", "06:45", "11:45" },
+        { "MNP 5656", "Car", "07:30", "12:30" },
+        { "QRS 7878", "Motorcycle", "08:15", "15:15" },
+        { "TUV 9090", "Van", "09:00", "17:00" },
+        { "WXY 1123", "Car", "10:30", "16:30" },
+        { "ZAB 4456", "Motorcycle", "06:30", "09:30" },
+        { "CDE 7789", "Van", "07:00", "13:00" },
+        { "FGH 9901", "Car", "08:45", "11:45" },
+        { "IJK 2234", "Motorcycle", "09:15", "14:15" },
+        { "LMN 5567", "Van", "10:00", "15:00" },
+        { "OPQ 8890", "Car", "06:15", "12:15" },
+        { "RST 1357", "Motorcycle", "07:45", "11:45" },
+        { "UVW 2468", "Van", "08:30", "16:30" },
+        { "XYZ 3579", "Car", "09:00", "14:00" },
+        { "ABC 4680", "Motorcycle", "10:15", "13:15" },
+        { "DEF 5791", "Van", "06:00", "10:00" },
+        { "GHI 6802", "Car", "07:15", "15:15" },
+        { "JKL 7913", "Motorcycle", "08:00", "12:00" },
+        { "MNP 8024", "Van", "09:30", "16:30" },
+        { "QRS 9135", "Car", "10:45", "13:45" },
+        { "TUV 0246", "Motorcycle", "06:30", "11:30" },
+        { "WXY 1358", "Van", "07:30", "14:30" },
+        { "ZAB 2469", "Car", "08:15", "17:15" },
+        { "CDE 3570", "Motorcycle", "09:45", "12:45" },
+        { "FGH 4681", "Van", "10:30", "17:30" }
+         };
+
+            for (int i = 0; i < sampleData.GetLength(0); i++)
+            {
+                string plateNo = sampleData[i, 0];
+                string vehicle = sampleData[i, 1];
+                string timeInText = sampleData[i, 2];
+                string timeOutText = sampleData[i, 3];
+
+                bool duplicate = false;
+
+                foreach (DataGridViewRow row in dataGridView1.Rows)
+                {
+                    if (row.IsNewRow)
+                        continue;
+
+                    if (row.Cells[0].Value.ToString().Equals(
+                        plateNo, StringComparison.OrdinalIgnoreCase))
+                    {
+                        duplicate = true;
+                        break;
+                    }
+                }
+
+                if (duplicate)
+                    continue;
+
+                DateTime timeIn = DateTime.ParseExact(
+                    timeInText, "HH:mm", CultureInfo.InvariantCulture);
+
+                DateTime timeOut = DateTime.ParseExact(
+                    timeOutText, "HH:mm", CultureInfo.InvariantCulture);
+
+                int hours = class1.CalculateHours(timeIn, timeOut);
+                double fee = class1.CalculateFee(hours, vehicle);
+
+                dataGridView1.Rows.Add(
+                    plateNo,
+                    vehicle,
+                    hours,
+                    "₱" + fee.ToString("0.00"),
+                    timeInText,
+                    timeOutText
+                );
+                Form2 receipt = new Form2();
+
+                receipt.LoadReceipt(
+                    plateNo,
+                    vehicle,
+                    timeInText,
+                    timeOutText,
+                    hours,
+                    fee
+                );
+
+                receipt.ShowDialog();
             }
         }
     }
