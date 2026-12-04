@@ -18,7 +18,7 @@ namespace Park_Go
     {
         DateTime timeIn;
         DateTime timeOut;
-        ParkingCalculator class1 = new ParkingCalculator();
+        ParkingCalculator parkingcalculator = new ParkingCalculator();
         List<ParkingRecord> records = new List<ParkingRecord>();
         FeeCalculatorDelegate feeCalculator;
         HoursCalculatorDelegate hoursCalculator;
@@ -84,8 +84,8 @@ namespace Park_Go
                 return;
             }
 
-            int hours = class1.CalculateHours(timeIn, timeOut);
-            double fee = class1.CalculateFee(hours, cbVehicle.Text);
+            int hours = parkingcalculator.CalculateHours(timeIn, timeOut);
+            double fee = parkingcalculator.CalculateFee(hours, cbVehicle.Text);
 
             Output.Text = hours + " hours \r\nFee: ₱" + fee.ToString("0.00");
         }
@@ -93,11 +93,40 @@ namespace Park_Go
         public Form1()
         {
             InitializeComponent();
+            tbPlateNo.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+            cbVehicle.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+            tbTimeIn.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+            tbTimeOut.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+            panelOutput.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+            btnClear.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+            btnAdd.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+
+            dataGridView1.Anchor =
+                AnchorStyles.Top |
+                AnchorStyles.Bottom |
+                AnchorStyles.Left |
+                AnchorStyles.Right;
+
+            tbSearch.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnDelete.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnUpdate.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnExport.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+
+            button1.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+
+            this.MinimumSize = new Size(
+            807 + (this.Width - this.ClientSize.Width),
+            403 + (this.Height - this.ClientSize.Height)
+            );
+
+            dataGridView1.AutoSizeColumnsMode =
+                DataGridViewAutoSizeColumnsMode.Fill;
+
             cbVehicle.Items.Insert(0, "Select Vehicle");
             cbVehicle.SelectedIndex = 0;
-            feeCalculator = class1.CalculateFee;
-            hoursCalculator = class1.CalculateHours;
-            timeValidator = class1.ValidateTime;
+            feeCalculator = parkingcalculator.CalculateFee;
+            hoursCalculator = parkingcalculator.CalculateHours;
+            timeValidator = parkingcalculator.ValidateTime;
         }
         private void TextBox_Enter(object sender, EventArgs e)
         {
@@ -300,6 +329,7 @@ namespace Park_Go
             }
         }
 
+
         private void btnDelete_Click(object sender, EventArgs e)
         {
             if (dataGridView1.SelectedRows.Count > 0)
@@ -313,30 +343,40 @@ namespace Park_Go
 
                 if (result == DialogResult.Yes)
                 {
-                    // Store the selected rows before deleting
-                    List<DataGridViewRow> rowsToDelete = new List<DataGridViewRow>();
+                    List<string> plateNumbersToDelete = new List<string>();
 
                     foreach (DataGridViewRow row in dataGridView1.SelectedRows)
                     {
                         if (!row.IsNewRow)
                         {
-                            rowsToDelete.Add(row);
+                            string plateNo = row.Cells[0].Value.ToString();
+
+                            plateNumbersToDelete.Add(plateNo);
                         }
                     }
 
-                    // Delete only the stored rows
-                    foreach (DataGridViewRow row in rowsToDelete)
-                    {
-                        dataGridView1.Rows.Remove(row);
-                    }
+                    // Remove the selected records from our List
+                    records.RemoveAll(record =>
+                        plateNumbersToDelete.Contains(record.PlateNo)
+                    );
+
+                    // Refresh the DataGridView
+                    SearchRecords();
+
+                    MessageBox.Show(
+                        "Selected record(s) deleted successfully!",
+                        "Delete Successful",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information
+                    );
                 }
             }
             else
             {
                 MessageBox.Show("Please select a record to delete.");
             }
-
         }
+
 
         private void tbSearch_TextChanged(object sender, EventArgs e)
         {
@@ -491,8 +531,8 @@ namespace Park_Go
                 DateTime timeOut = DateTime.ParseExact(
                     timeOutText, "HH:mm", CultureInfo.InvariantCulture);
 
-                int hours = class1.CalculateHours(timeIn, timeOut);
-                double fee = class1.CalculateFee(hours, row.Cells[1].Value.ToString());
+                int hours = parkingcalculator.CalculateHours(timeIn, timeOut);
+                double fee = parkingcalculator.CalculateFee(hours, row.Cells[1].Value.ToString());
 
                 row.Cells[0].Value = plateNo;
                 row.Cells[2].Value = hours;
