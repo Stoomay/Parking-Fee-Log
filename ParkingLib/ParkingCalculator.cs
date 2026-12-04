@@ -5,14 +5,24 @@ using System.Text;
 using System.Threading.Tasks;
 namespace ParkingLib
 {
+    public class InvalidTimeException : Exception
+    {
+        public InvalidTimeException()
+            : base("Time-Out must be later than Time-In.")
+        {
+        }
+    }
     public delegate double FeeCalculatorDelegate(int hours, string vehicle);
     public delegate int HoursCalculatorDelegate(DateTime timeIn, DateTime timeOut);
-    public delegate bool TimeValidatorDelegate(DateTime timeIn, DateTime timeOut);
+    public delegate void TimeValidatorDelegate(DateTime timeIn, DateTime timeOut);
     public class ParkingCalculator
     {
-        public bool ValidateTime(DateTime timeIn, DateTime timeOut)
+        public void ValidateTime(DateTime timeIn, DateTime timeOut)
         {
-            return timeOut > timeIn;
+            if (timeOut <= timeIn)
+            {
+                throw new InvalidTimeException();
+            }
         }
         public int CalculateHours(DateTime timeIn, DateTime timeOut)
         {
@@ -39,5 +49,6 @@ namespace ParkingLib
 
             return fee;
         }
+
     }
 }

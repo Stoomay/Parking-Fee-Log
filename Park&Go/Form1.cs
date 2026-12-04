@@ -175,10 +175,19 @@ namespace Park_Go
                     return;
                 }
 
-                if (!timeValidator(timeIn,timeOut))
+                try
                 {
-                    MessageBox.Show("Time-Out must be later than Time-In.",
-                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                    timeValidator(timeIn, timeOut);
+                }
+                catch (InvalidTimeException ex)
+                {
+                    MessageBox.Show(
+                        ex.Message,
+                        "Invalid Time",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Exclamation
+                    );
+
                     return;
                 }
 
