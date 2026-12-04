@@ -18,7 +18,11 @@ namespace Park_Go
     {
         DateTime timeIn;
         DateTime timeOut;
-        Class1 class1 = new Class1();
+        ParkingCalculator class1 = new ParkingCalculator();
+        List<ParkingRecord> records = new List<ParkingRecord>();
+        FeeCalculatorDelegate feeCalculator;
+        HoursCalculatorDelegate hoursCalculator;
+        TimeValidatorDelegate timeValidator;
 
         private void ClearInput()
         {
@@ -33,22 +37,29 @@ namespace Park_Go
         {
             string searchText = tbSearch.Text.Trim();
 
-            bool isPlaceholder = searchText == tbSearch.Tag.ToString(); 
-
-            if (isPlaceholder)
+            if (searchText == tbSearch.Tag.ToString())
             {
                 searchText = "";
             }
 
-            foreach (DataGridViewRow row in dataGridView1.Rows)
+            List<ParkingRecord> searchResults = records.FindAll(
+                record => record.PlateNo.IndexOf(
+                    searchText,
+                    StringComparison.OrdinalIgnoreCase) >= 0
+            );
+
+            dataGridView1.Rows.Clear();
+
+            foreach (ParkingRecord record in searchResults)
             {
-                if (row.IsNewRow)
-                    continue;
-
-                string plateNo = row.Cells[0].Value?.ToString() ?? "";
-
-                row.Visible = string.IsNullOrEmpty(searchText) ||
-                              plateNo.IndexOf(searchText, StringComparison.OrdinalIgnoreCase) >= 0;
+                dataGridView1.Rows.Add(
+                    record.PlateNo,
+                    record.Vehicle,
+                    record.Hours,
+                    "₱" + record.Fee.ToString("0.00"),
+                    record.TimeIn.ToString("HH:mm"),
+                    record.TimeOut.ToString("HH:mm")
+                );
             }
         }
 
@@ -84,6 +95,9 @@ namespace Park_Go
             InitializeComponent();
             cbVehicle.Items.Insert(0, "Select Vehicle");
             cbVehicle.SelectedIndex = 0;
+            feeCalculator = class1.CalculateFee;
+            hoursCalculator = class1.CalculateHours;
+            timeValidator = class1.ValidateTime;
         }
         private void TextBox_Enter(object sender, EventArgs e)
         {
@@ -114,7 +128,6 @@ namespace Park_Go
         {
             this.ActiveControl = null;
         }
-
 
         private void btnAdd_Click(object sender, EventArgs e)
         {
@@ -162,31 +175,27 @@ namespace Park_Go
                     return;
                 }
 
-                if (timeOut <= timeIn)
+                if (!timeValidator(timeIn,timeOut))
                 {
                     MessageBox.Show("Time-Out must be later than Time-In.",
                     "Error", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
                     return;
                 }
 
-                foreach (DataGridViewRow row in dataGridView1.Rows)
-                {
-                    if (row.IsNewRow)
-                        continue;
-
-                    string existingPlateNo = row.Cells[0].Value?.ToString() ?? "";
-
-                    if (existingPlateNo.Equals(
+                List<ParkingRecord> duplicateRecords = records.FindAll(
+                    record => record.PlateNo.Equals(
                         tbPlateNo.Text.Trim(),
-                        StringComparison.OrdinalIgnoreCase))
-                    {
-                        MessageBox.Show("This Plate Number already exists!",
-                        "Error", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                        return;
-                    }
+                        StringComparison.OrdinalIgnoreCase
+                    )
+                );
+
+                if (duplicateRecords.Count > 0)
+                {
+                    MessageBox.Show("This Plate Number already exists!",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
                 }
 
-                // Show confirmation only after all validations pass
                 DialogResult result = MessageBox.Show(
                     "Adding this to Fee Log",
                     "Confirm",
@@ -199,8 +208,19 @@ namespace Park_Go
                     string plateNo = tbPlateNo.Text;
                     string vehicle = cbVehicle.Text;
 
-                    int hours = class1.CalculateHours(timeIn, timeOut);
-                    double fee = class1.CalculateFee(hours, vehicle);
+                    int hours = hoursCalculator(timeIn, timeOut);
+                    double fee = feeCalculator(hours, vehicle);
+
+                    ParkingRecord newRecord = new ParkingRecord();
+
+                    newRecord.PlateNo = plateNo;
+                    newRecord.Vehicle = vehicle;
+                    newRecord.TimeIn = timeIn;
+                    newRecord.TimeOut = timeOut;
+                    newRecord.Hours = hours;
+                    newRecord.Fee = fee;
+
+                    records.Add(newRecord);
 
                     dataGridView1.Rows.Add(
                         plateNo,
@@ -321,100 +341,110 @@ namespace Park_Go
 
         private void btnExport_Click(object sender, EventArgs e)
         {
-            try
+            if (records.Count == 0)
             {
-                if (dataGridView1.Rows.Count == 0 ||
-                    (dataGridView1.Rows.Count == 1 && dataGridView1.Rows[0].IsNewRow))
-                {
-                    MessageBox.Show(
-                        "There are no records to export!",
-                        "Export Logs",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Information
-                    );
-                    return;
-                }
-
-                string folderPath = Path.Combine(
-                    Application.StartupPath,
-                    "Parking Logs"
-                );
-
-                Directory.CreateDirectory(folderPath);
-
-                string date = DateTime.Now.ToString("yyyy-MM-dd");
-                string fileName = "ParkingLog_" + date + ".txt";
-                string filePath = Path.Combine(folderPath, fileName);
-
-                int count = 2;
-
-                while (File.Exists(filePath))
-                {
-                    fileName = "ParkingLog_" + date + " (" + count + ").txt";
-                    filePath = Path.Combine(folderPath, fileName);
-                    count++;
-                }
-
-                using (StreamWriter writer = new StreamWriter(filePath))
-                {
-                    writer.WriteLine("========================================");
-                    writer.WriteLine("          PARK&GO TRANSACTION LOG");
-                    writer.WriteLine("========================================");
-                    writer.WriteLine();
-                    writer.WriteLine("Export Date: " + DateTime.Now.ToString("MMMM dd, yyyy"));
-                    writer.WriteLine("Export Time: " + DateTime.Now.ToString("hh:mm tt"));
-
-                    int totalRecords = 0;
-
-                    foreach (DataGridViewRow row in dataGridView1.Rows)
-                    {
-                        if (!row.IsNewRow)
-                            totalRecords++;
-                    }
-
-                    writer.WriteLine("Total Records: " + totalRecords);
-                    writer.WriteLine();
-
-                    int transactionNumber = 1;
-
-                    foreach (DataGridViewRow row in dataGridView1.Rows)
-                    {
-                        if (row.IsNewRow)
-                            continue;
-
-                        writer.WriteLine("========================================");
-                        writer.WriteLine("TRANSACTION #" + transactionNumber);
-                        writer.WriteLine("----------------------------------------");
-                        writer.WriteLine("Plate Number : " + row.Cells[0].Value);
-                        writer.WriteLine("Vehicle Type : " + row.Cells[1].Value);
-                        writer.WriteLine("Hours        : " + row.Cells[2].Value);
-                        writer.WriteLine("Fee          : " + row.Cells[3].Value);
-                        writer.WriteLine();
-
-                        transactionNumber++;
-                    }
-
-                    writer.WriteLine("========================================");
-                    writer.WriteLine("             END OF LOG");
-                    writer.WriteLine("========================================");
-                }
-
                 MessageBox.Show(
-                    "Logs exported successfully!\n\nSaved as: " + fileName,
-                    "Export Successful",
+                    "There are no records to export!",
+                    "Export Logs",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information
                 );
+
+                return;
             }
-            catch (Exception ex)
+
+            StringBuilder content = new StringBuilder();
+
+            DateTime exportDate = DateTime.Now;
+
+            content.AppendLine("========================================");
+            content.AppendLine("          PARK&GO TRANSACTION LOG");
+            content.AppendLine("========================================");
+            content.AppendLine();
+            content.AppendLine("Export Date: " + exportDate.ToString("MMMM dd, yyyy"));
+            content.AppendLine("Export Time: " + exportDate.ToString("hh:mm tt"));
+            content.AppendLine("Total Records: " + records.Count);
+            content.AppendLine();
+
+            int transactionNumber = 1;
+
+            foreach (ParkingRecord record in records)
             {
-                MessageBox.Show(
-                    "Something went wrong while exporting the logs.\n\n" + ex.Message,
-                    "Export Error",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error
-                );
+                content.AppendLine("========================================");
+                content.AppendLine("TRANSACTION #" + transactionNumber);
+                content.AppendLine("----------------------------------------");
+                content.AppendLine("Plate Number : " + record.PlateNo);
+                content.AppendLine("Vehicle Type : " + record.Vehicle);
+                content.AppendLine("Hours        : " + record.Hours);
+                content.AppendLine("Fee          : ₱" + record.Fee.ToString("0.00"));
+                content.AppendLine();
+
+                transactionNumber++;
             }
+
+            content.AppendLine("========================================");
+            content.AppendLine("             END OF LOG");
+            content.AppendLine("========================================");
+
+            btnExport.Enabled = false;
+
+            Thread exportThread = new Thread(() =>
+            {
+                try
+                {
+                    string folderPath = Path.Combine(
+                        Application.StartupPath,
+                        "Parking Logs"
+                    );
+
+                    Directory.CreateDirectory(folderPath);
+
+                    string date = exportDate.ToString("yyyy-MM-dd");
+                    string fileName = "ParkingLog_" + date + ".txt";
+                    string filePath = Path.Combine(folderPath, fileName);
+
+                    int count = 2;
+
+                    while (File.Exists(filePath))
+                    {
+                        fileName = "ParkingLog_" + date + " (" + count + ").txt";
+                        filePath = Path.Combine(folderPath, fileName);
+                        count++;
+                    }
+
+                    File.WriteAllText(filePath, content.ToString());
+
+                    BeginInvoke((Action)(() =>
+                    {
+                        btnExport.Enabled = true;
+
+                        MessageBox.Show(
+                            "Logs exported successfully!\n\nSaved as: " + fileName,
+                            "Export Successful",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Information
+                        );
+                    }));
+                }
+                catch (Exception ex)
+                {
+                    BeginInvoke((Action)(() =>
+                    {
+                        btnExport.Enabled = true;
+
+                        MessageBox.Show(
+                            "Something went wrong while exporting the logs.\n\n" + ex.Message,
+                            "Export Error",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Error
+                        );
+                    }));
+                }
+            });
+            exportThread.IsBackground = true;
+
+            // Start exporting
+            exportThread.Start();
         }
 
         private void btnUpdate_Click(object sender, EventArgs e)
@@ -523,8 +553,38 @@ namespace Park_Go
         { "WXY 1358", "Van", "07:30", "14:30" },
         { "ZAB 2469", "Car", "08:15", "17:15" },
         { "CDE 3570", "Motorcycle", "09:45", "12:45" },
-        { "FGH 4681", "Van", "10:30", "17:30" }
-         };
+        { "FGH 4681", "Van", "10:30", "17:30" },
+        { "MNO 2468", "Car", "07:00", "10:00" },
+        { "PQR 1357", "Motorcycle", "08:30", "12:00" },
+        { "STU 8642", "Van", "06:00", "11:00" },
+        { "VWX 9753", "Car", "09:00", "13:30" },
+        { "YZA 1122", "Motorcycle", "10:00", "12:15" },
+        { "BCD 3344", "Van", "07:30", "14:00" },
+        { "EFG 5566", "Car", "11:00", "15:00" },
+        { "HIJ 7788", "Motorcycle", "06:30", "09:00" },
+        { "KLM 9900", "Car", "08:00", "16:00" },
+        { "NOP 2233", "Van", "09:30", "14:30" },
+        { "QRS 4455", "Motorcycle", "12:00", "15:00" },
+        { "TUV 6677", "Car", "07:15", "11:45" },
+        { "WXY 8899", "Van", "06:45", "12:15" },
+        { "ZAB 1010", "Motorcycle", "13:00", "17:00" },
+        { "CDE 2020", "Car", "10:30", "14:00" },
+        { "FGH 3030", "Van", "08:15", "13:45" },
+        { "IJK 4040", "Motorcycle", "09:45", "12:30" },
+        { "LMN 5050", "Car", "06:00", "10:00" },
+        { "OPQ 6060", "Van", "11:30", "16:30" },
+        { "RST 7070", "Motorcycle", "07:45", "11:15" },
+        { "UVW 8080", "Car", "12:30", "17:30" },
+        { "XYZ 9090", "Van", "08:00", "15:00" },
+        { "ABC 1212", "Motorcycle", "10:15", "13:45" },
+        { "DEF 3434", "Car", "09:15", "12:45" },
+        { "GHI 5656", "Van", "07:00", "13:00" },
+        { "JKL 7878", "Motorcycle", "11:00", "14:30" },
+        { "MNO 9091", "Car", "13:15", "17:45" },
+        { "PQR 1123", "Van", "06:30", "10:30" },
+        { "STU 4456", "Motorcycle", "08:45", "12:15" },
+        { "VWX 7789", "Car", "07:30", "16:00" }
+        };
 
             for (int i = 0; i < sampleData.GetLength(0); i++)
             {
@@ -533,33 +593,48 @@ namespace Park_Go
                 string timeInText = sampleData[i, 2];
                 string timeOutText = sampleData[i, 3];
 
-                bool duplicate = false;
+                // Check for duplicate plate numbers using FindAll()
+                List<ParkingRecord> duplicateRecords = records.FindAll(
+                    record => record.PlateNo.Equals(
+                        plateNo,
+                        StringComparison.OrdinalIgnoreCase
+                    )
+                );
 
-                foreach (DataGridViewRow row in dataGridView1.Rows)
-                {
-                    if (row.IsNewRow)
-                        continue;
-
-                    if (row.Cells[0].Value.ToString().Equals(
-                        plateNo, StringComparison.OrdinalIgnoreCase))
-                    {
-                        duplicate = true;
-                        break;
-                    }
-                }
-
-                if (duplicate)
+                if (duplicateRecords.Count > 0)
                     continue;
 
+                // Convert time strings into DateTime
                 DateTime timeIn = DateTime.ParseExact(
-                    timeInText, "HH:mm", CultureInfo.InvariantCulture);
+                    timeInText,
+                    "HH:mm",
+                    CultureInfo.InvariantCulture
+                );
 
                 DateTime timeOut = DateTime.ParseExact(
-                    timeOutText, "HH:mm", CultureInfo.InvariantCulture);
+                    timeOutText,
+                    "HH:mm",
+                    CultureInfo.InvariantCulture
+                );
 
-                int hours = class1.CalculateHours(timeIn, timeOut);
-                double fee = class1.CalculateFee(hours, vehicle);
+                // Calculate hours and fee using our delegates
+                int hours = hoursCalculator(timeIn, timeOut);
+                double fee = feeCalculator(hours, vehicle);
 
+                // Create a new ParkingRecord
+                ParkingRecord newRecord = new ParkingRecord();
+
+                newRecord.PlateNo = plateNo;
+                newRecord.Vehicle = vehicle;
+                newRecord.TimeIn = timeIn;
+                newRecord.TimeOut = timeOut;
+                newRecord.Hours = hours;
+                newRecord.Fee = fee;
+
+                // Store in our List
+                records.Add(newRecord);
+
+                // Display in DataGridView
                 dataGridView1.Rows.Add(
                     plateNo,
                     vehicle,
@@ -568,19 +643,11 @@ namespace Park_Go
                     timeInText,
                     timeOutText
                 );
-                Form2 receipt = new Form2();
-
-                receipt.LoadReceipt(
-                    plateNo,
-                    vehicle,
-                    timeInText,
-                    timeOutText,
-                    hours,
-                    fee
-                );
-
-                receipt.ShowDialog();
             }
+
+            SearchRecords();
+
+            MessageBox.Show("Sample records loaded successfully!");
         }
     }
 }

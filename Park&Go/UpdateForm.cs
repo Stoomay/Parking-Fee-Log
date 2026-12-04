@@ -18,7 +18,7 @@ namespace Park_Go
         public string UpdatedPlateNo { get; set; }
         public string UpdatedTimeIn { get; set; }
         public string UpdatedTimeOut { get; set; }
-        Class1 class1 = new Class1();
+        ParkingCalculator class1 = new ParkingCalculator();
         private void UpdateFeePreview()
         {
             if (!DateTime.TryParse(tbTimeIn.Text, out DateTime timeIn) ||
