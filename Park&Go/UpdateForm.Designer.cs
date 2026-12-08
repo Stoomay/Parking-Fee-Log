@@ -30,13 +30,13 @@
         {
             this.label2 = new System.Windows.Forms.Label();
             this.label1 = new System.Windows.Forms.Label();
-            this.tbTimeOut = new System.Windows.Forms.TextBox();
-            this.tbTimeIn = new System.Windows.Forms.TextBox();
             this.panelOutput = new System.Windows.Forms.Panel();
             this.Output = new System.Windows.Forms.Label();
             this.tbPlateNo = new System.Windows.Forms.TextBox();
             this.label3 = new System.Windows.Forms.Label();
             this.btnUpdate = new System.Windows.Forms.Button();
+            this.tbTimeIn = new System.Windows.Forms.DateTimePicker();
+            this.tbTimeOut = new System.Windows.Forms.DateTimePicker();
             this.panelOutput.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -64,30 +64,6 @@
             this.label1.UseMnemonic = false;
             this.label1.UseWaitCursor = true;
             // 
-            // tbTimeOut
-            // 
-            this.tbTimeOut.BackColor = System.Drawing.Color.Gainsboro;
-            this.tbTimeOut.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.tbTimeOut.Location = new System.Drawing.Point(34, 251);
-            this.tbTimeOut.Name = "tbTimeOut";
-            this.tbTimeOut.Size = new System.Drawing.Size(273, 29);
-            this.tbTimeOut.TabIndex = 10;
-            this.tbTimeOut.Tag = "Time-Out (00:00)";
-            this.tbTimeOut.Text = "Time-Out (00:00)";
-            this.tbTimeOut.TextChanged += new System.EventHandler(this.UpdateTextBox_TextChanged);
-            // 
-            // tbTimeIn
-            // 
-            this.tbTimeIn.BackColor = System.Drawing.Color.Gainsboro;
-            this.tbTimeIn.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.tbTimeIn.Location = new System.Drawing.Point(34, 205);
-            this.tbTimeIn.Name = "tbTimeIn";
-            this.tbTimeIn.Size = new System.Drawing.Size(273, 29);
-            this.tbTimeIn.TabIndex = 9;
-            this.tbTimeIn.Tag = "Time-In (00:00)";
-            this.tbTimeIn.Text = "Time-In (00:00)";
-            this.tbTimeIn.TextChanged += new System.EventHandler(this.UpdateTextBox_TextChanged);
-            // 
             // panelOutput
             // 
             this.panelOutput.BackColor = System.Drawing.Color.Gainsboro;
@@ -107,7 +83,6 @@
             this.Output.Size = new System.Drawing.Size(85, 42);
             this.Output.TabIndex = 0;
             this.Output.Text = "  0 hours \r\nFee: ₱0.00";
-            this.Output.TextChanged += new System.EventHandler(this.Output_TextChanged);
             // 
             // tbPlateNo
             // 
@@ -119,7 +94,6 @@
             this.tbPlateNo.TabIndex = 12;
             this.tbPlateNo.Tag = "Plate No.";
             this.tbPlateNo.Text = "Plate No.";
-            this.tbPlateNo.TextChanged += new System.EventHandler(this.UpdateTextBox_TextChanged);
             // 
             // label3
             // 
@@ -144,22 +118,41 @@
             this.btnUpdate.UseVisualStyleBackColor = false;
             this.btnUpdate.Click += new System.EventHandler(this.btnUpdate_Click);
             // 
+            // tbTimeIn
+            // 
+            this.tbTimeIn.CustomFormat = "";
+            this.tbTimeIn.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.tbTimeIn.Location = new System.Drawing.Point(34, 202);
+            this.tbTimeIn.Name = "tbTimeIn";
+            this.tbTimeIn.Size = new System.Drawing.Size(273, 29);
+            this.tbTimeIn.TabIndex = 18;
+            this.tbTimeIn.Value = new System.DateTime(2026, 12, 8, 0, 0, 0, 0);
+            // 
+            // tbTimeOut
+            // 
+            this.tbTimeOut.CustomFormat = "MMM dd, yyyy hh:mm tt";
+            this.tbTimeOut.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.tbTimeOut.Location = new System.Drawing.Point(34, 251);
+            this.tbTimeOut.Name = "tbTimeOut";
+            this.tbTimeOut.Size = new System.Drawing.Size(273, 29);
+            this.tbTimeOut.TabIndex = 19;
+            this.tbTimeOut.Value = new System.DateTime(2026, 12, 8, 0, 0, 0, 0);
+            // 
             // UpdateForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(336, 384);
+            this.Controls.Add(this.tbTimeOut);
+            this.Controls.Add(this.tbTimeIn);
             this.Controls.Add(this.btnUpdate);
             this.Controls.Add(this.label3);
             this.Controls.Add(this.tbPlateNo);
             this.Controls.Add(this.panelOutput);
-            this.Controls.Add(this.tbTimeOut);
-            this.Controls.Add(this.tbTimeIn);
             this.Controls.Add(this.label2);
             this.Controls.Add(this.label1);
             this.Name = "UpdateForm";
             this.Text = "UpdateForm";
-            this.Load += new System.EventHandler(this.UpdateForm_Load);
             this.panelOutput.ResumeLayout(false);
             this.panelOutput.PerformLayout();
             this.ResumeLayout(false);
@@ -171,12 +164,12 @@
 
         private System.Windows.Forms.Label label2;
         private System.Windows.Forms.Label label1;
-        private System.Windows.Forms.TextBox tbTimeOut;
-        private System.Windows.Forms.TextBox tbTimeIn;
         private System.Windows.Forms.Panel panelOutput;
         private System.Windows.Forms.Label Output;
         private System.Windows.Forms.TextBox tbPlateNo;
         private System.Windows.Forms.Label label3;
         private System.Windows.Forms.Button btnUpdate;
+        private System.Windows.Forms.DateTimePicker tbTimeIn;
+        private System.Windows.Forms.DateTimePicker tbTimeOut;
     }
 }
