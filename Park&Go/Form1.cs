@@ -11,6 +11,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using System.Text.RegularExpressions;
 
 namespace Park_Go
 {
@@ -27,8 +28,8 @@ namespace Park_Go
         private void ClearInput()
         {
             tbPlateNo.Text = tbPlateNo.Tag.ToString();
-            tbTimeIn.Text = tbTimeIn.Tag.ToString();
-            tbTimeOut.Text = tbTimeOut.Tag.ToString();
+            tbTimeIn.Value = DateTime.Now;
+            tbTimeOut.Value = DateTime.Now;
             cbVehicle.Items.Remove("Select Vehicle");
             cbVehicle.Items.Insert(0, "Select Vehicle");
             cbVehicle.SelectedIndex = 0;
@@ -65,12 +66,8 @@ namespace Park_Go
 
         private void UpdateFeePreview()
         {
-            if (!DateTime.TryParse(tbTimeIn.Text, out timeIn) ||
-                !DateTime.TryParse(tbTimeOut.Text, out timeOut))
-            {
-                Output.Text = "  0 hours \r\nFee: ₱0.00";
-                return;
-            }
+            timeIn = tbTimeIn.Value;
+            timeOut = tbTimeOut.Value;
 
             if (cbVehicle.SelectedIndex == -1)
             {
@@ -93,6 +90,13 @@ namespace Park_Go
         public Form1()
         {
             InitializeComponent();
+            // i add this for the new tool i input
+            tbTimeIn.Format = DateTimePickerFormat.Custom;
+            tbTimeIn.CustomFormat = "MMM dd, yyyy hh:mm tt";
+
+            tbTimeOut.Format = DateTimePickerFormat.Custom;
+            tbTimeOut.CustomFormat = "MMM dd, yyyy hh:mm tt";
+
             tbPlateNo.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             cbVehicle.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             tbTimeIn.Anchor = AnchorStyles.Top | AnchorStyles.Left;
@@ -169,6 +173,24 @@ namespace Park_Go
                     "Error", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
+                string plateNo = tbPlateNo.Text.Trim().ToUpperInvariant();
+
+                // Regex pattern: 3 letters, one space, and 4 numbers
+                string pattern = @"^[A-Za-z]{1,3}\s?[0-9]{1,4}$";
+
+                // Validate Plate Number
+                if (!Regex.IsMatch(plateNo, pattern))
+                {
+                    MessageBox.Show(
+                        "Invalid Plate Number!\n\n" +
+                        "Please follow this format: ABC 1234",
+                        "Invalid Plate Number",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning
+                    );
+
+                    return;
+                }
 
                 if (cbVehicle.SelectedIndex <= -1 ||
                     cbVehicle.Text == "Select Vehicle")
@@ -178,31 +200,8 @@ namespace Park_Go
                     return;
                 }
 
-                if (tbTimeIn.Text == tbTimeIn.Tag.ToString() ||
-                    !DateTime.TryParseExact(
-                        tbTimeIn.Text,
-                        "HH:mm",
-                        CultureInfo.InvariantCulture,
-                        DateTimeStyles.None,
-                        out timeIn))
-                {
-                    MessageBox.Show("Invalid Time-In! Please use HH:mm format (e.g. 08:30).",
-                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    return;
-                }
-
-                if (tbTimeOut.Text == tbTimeOut.Tag.ToString() ||
-                    !DateTime.TryParseExact(
-                        tbTimeOut.Text,
-                        "HH:mm",
-                        CultureInfo.InvariantCulture,
-                        DateTimeStyles.None,
-                        out timeOut))
-                {
-                    MessageBox.Show("Invalid Time-Out! Please use HH:mm format (e.g. 17:30).",
-                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    return;
-                }
+                timeIn = tbTimeIn.Value;
+                timeOut = tbTimeOut.Value;
 
                 try
                 {
@@ -222,7 +221,7 @@ namespace Park_Go
 
                 List<ParkingRecord> duplicateRecords = records.FindAll(
                     record => record.PlateNo.Equals(
-                        tbPlateNo.Text.Trim(),
+                        plateNo,
                         StringComparison.OrdinalIgnoreCase
                     )
                 );
@@ -243,7 +242,6 @@ namespace Park_Go
 
                 if (result == DialogResult.Yes)
                 {
-                    string plateNo = tbPlateNo.Text;
                     string vehicle = cbVehicle.Text;
 
                     int hours = hoursCalculator(timeIn, timeOut);
@@ -313,6 +311,7 @@ namespace Park_Go
         private void txtBoxTimeIn_TextChanged(object sender, EventArgs e)
         {
             UpdateFeePreview();
+
         }
 
         private void txtBoxTimeOut_TextChanged(object sender, EventArgs e)
@@ -522,14 +521,11 @@ namespace Park_Go
             if (updateForm.ShowDialog() == DialogResult.OK)
             {
                 string plateNo = updateForm.UpdatedPlateNo;
-                string timeInText = updateForm.UpdatedTimeIn;
-                string timeOutText = updateForm.UpdatedTimeOut;
+                DateTime timeIn = updateForm.UpdatedTimeIn;
+                DateTime timeOut = updateForm.UpdatedTimeOut;
+                string timeInText = timeIn.ToString("MM/dd/yyyy hh:mm tt");
+                string timeOutText = timeOut.ToString("MM/dd/yyyy hh:mm tt");
 
-                DateTime timeIn = DateTime.ParseExact(
-                    timeInText, "HH:mm", CultureInfo.InvariantCulture);
-
-                DateTime timeOut = DateTime.ParseExact(
-                    timeOutText, "HH:mm", CultureInfo.InvariantCulture);
 
                 int hours = parkingcalculator.CalculateHours(timeIn, timeOut);
                 double fee = parkingcalculator.CalculateFee(hours, row.Cells[1].Value.ToString());
@@ -697,6 +693,16 @@ namespace Park_Go
             SearchRecords();
 
             MessageBox.Show("Sample records loaded successfully!");
+        }
+
+        private void tbTimeIn_ValueChanged(object sender, EventArgs e)
+        {
+            UpdateFeePreview();
+        }
+
+        private void tbTimeOut_ValueChanged(object sender, EventArgs e)
+        {
+            UpdateFeePreview();
         }
     }
 }

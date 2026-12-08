@@ -28,8 +28,8 @@
         /// </summary>
         private void InitializeComponent()
         {
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle3 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle4 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle9 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle10 = new System.Windows.Forms.DataGridViewCellStyle();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Form1));
             this.tbPlateNo = new System.Windows.Forms.TextBox();
             this.cbVehicle = new System.Windows.Forms.ComboBox();
@@ -50,9 +50,9 @@
             this.btnUpdate = new System.Windows.Forms.Button();
             this.btnExport = new System.Windows.Forms.Button();
             this.tbSearch = new System.Windows.Forms.TextBox();
-            this.tbTimeOut = new System.Windows.Forms.TextBox();
-            this.tbTimeIn = new System.Windows.Forms.TextBox();
             this.button1 = new System.Windows.Forms.Button();
+            this.tbTimeIn = new System.Windows.Forms.DateTimePicker();
+            this.tbTimeOut = new System.Windows.Forms.DateTimePicker();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).BeginInit();
             this.panelOutput.SuspendLayout();
             this.SuspendLayout();
@@ -60,10 +60,11 @@
             // tbPlateNo
             // 
             this.tbPlateNo.BackColor = System.Drawing.Color.Gainsboro;
-            this.tbPlateNo.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.tbPlateNo.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            this.tbPlateNo.Font = new System.Drawing.Font("Segoe UI", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.tbPlateNo.Location = new System.Drawing.Point(22, 97);
             this.tbPlateNo.Name = "tbPlateNo";
-            this.tbPlateNo.Size = new System.Drawing.Size(273, 29);
+            this.tbPlateNo.Size = new System.Drawing.Size(273, 26);
             this.tbPlateNo.TabIndex = 0;
             this.tbPlateNo.Tag = "Plate No.";
             this.tbPlateNo.Text = "Plate No.";
@@ -99,14 +100,14 @@
             this.dataGridView1.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
             this.dataGridView1.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.Raised;
             this.dataGridView1.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.Sunken;
-            dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle3.BackColor = System.Drawing.SystemColors.ActiveBorder;
-            dataGridViewCellStyle3.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            dataGridViewCellStyle3.ForeColor = System.Drawing.SystemColors.WindowText;
-            dataGridViewCellStyle3.SelectionBackColor = System.Drawing.SystemColors.ActiveBorder;
-            dataGridViewCellStyle3.SelectionForeColor = System.Drawing.Color.Black;
-            dataGridViewCellStyle3.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dataGridView1.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle3;
+            dataGridViewCellStyle9.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle9.BackColor = System.Drawing.SystemColors.ActiveBorder;
+            dataGridViewCellStyle9.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            dataGridViewCellStyle9.ForeColor = System.Drawing.SystemColors.WindowText;
+            dataGridViewCellStyle9.SelectionBackColor = System.Drawing.SystemColors.ActiveBorder;
+            dataGridViewCellStyle9.SelectionForeColor = System.Drawing.Color.Black;
+            dataGridViewCellStyle9.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dataGridView1.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle9;
             this.dataGridView1.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dataGridView1.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
             this.Column1,
@@ -115,14 +116,14 @@
             this.Column4,
             this.colTimeIn,
             this.colTimeOut});
-            dataGridViewCellStyle4.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle4.BackColor = System.Drawing.SystemColors.Window;
-            dataGridViewCellStyle4.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            dataGridViewCellStyle4.ForeColor = System.Drawing.SystemColors.ControlText;
-            dataGridViewCellStyle4.SelectionBackColor = System.Drawing.Color.Gray;
-            dataGridViewCellStyle4.SelectionForeColor = System.Drawing.Color.Black;
-            dataGridViewCellStyle4.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-            this.dataGridView1.DefaultCellStyle = dataGridViewCellStyle4;
+            dataGridViewCellStyle10.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle10.BackColor = System.Drawing.SystemColors.Window;
+            dataGridViewCellStyle10.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            dataGridViewCellStyle10.ForeColor = System.Drawing.SystemColors.ControlText;
+            dataGridViewCellStyle10.SelectionBackColor = System.Drawing.Color.Gray;
+            dataGridViewCellStyle10.SelectionForeColor = System.Drawing.Color.Black;
+            dataGridViewCellStyle10.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+            this.dataGridView1.DefaultCellStyle = dataGridViewCellStyle10;
             this.dataGridView1.EditMode = System.Windows.Forms.DataGridViewEditMode.EditProgrammatically;
             this.dataGridView1.EnableHeadersVisualStyles = false;
             this.dataGridView1.GridColor = System.Drawing.Color.FloralWhite;
@@ -303,34 +304,6 @@
             this.tbSearch.Enter += new System.EventHandler(this.TextBox_Enter);
             this.tbSearch.Leave += new System.EventHandler(this.TextBox_Leave);
             // 
-            // tbTimeOut
-            // 
-            this.tbTimeOut.BackColor = System.Drawing.Color.Gainsboro;
-            this.tbTimeOut.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.tbTimeOut.Location = new System.Drawing.Point(22, 229);
-            this.tbTimeOut.Name = "tbTimeOut";
-            this.tbTimeOut.Size = new System.Drawing.Size(273, 29);
-            this.tbTimeOut.TabIndex = 8;
-            this.tbTimeOut.Tag = "Time-Out (00:00)";
-            this.tbTimeOut.Text = "Time-Out (00:00)";
-            this.tbTimeOut.TextChanged += new System.EventHandler(this.txtBoxTimeOut_TextChanged);
-            this.tbTimeOut.Enter += new System.EventHandler(this.TextBox_Enter);
-            this.tbTimeOut.Leave += new System.EventHandler(this.TextBox_Leave);
-            // 
-            // tbTimeIn
-            // 
-            this.tbTimeIn.BackColor = System.Drawing.Color.Gainsboro;
-            this.tbTimeIn.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.tbTimeIn.Location = new System.Drawing.Point(22, 183);
-            this.tbTimeIn.Name = "tbTimeIn";
-            this.tbTimeIn.Size = new System.Drawing.Size(273, 29);
-            this.tbTimeIn.TabIndex = 7;
-            this.tbTimeIn.Tag = "Time-In (00:00)";
-            this.tbTimeIn.Text = "Time-In (00:00)";
-            this.tbTimeIn.TextChanged += new System.EventHandler(this.txtBoxTimeIn_TextChanged);
-            this.tbTimeIn.Enter += new System.EventHandler(this.TextBox_Enter);
-            this.tbTimeIn.Leave += new System.EventHandler(this.TextBox_Leave);
-            // 
             // button1
             // 
             this.button1.Location = new System.Drawing.Point(592, 340);
@@ -342,12 +315,34 @@
             this.button1.Visible = false;
             this.button1.Click += new System.EventHandler(this.button1_Click);
             // 
+            // tbTimeIn
+            // 
+            this.tbTimeIn.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.tbTimeIn.Location = new System.Drawing.Point(22, 180);
+            this.tbTimeIn.Name = "tbTimeIn";
+            this.tbTimeIn.Size = new System.Drawing.Size(273, 29);
+            this.tbTimeIn.TabIndex = 17;
+            this.tbTimeIn.Value = new System.DateTime(2026, 12, 8, 0, 0, 0, 0);
+            this.tbTimeIn.ValueChanged += new System.EventHandler(this.tbTimeIn_ValueChanged);
+            // 
+            // tbTimeOut
+            // 
+            this.tbTimeOut.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.tbTimeOut.Location = new System.Drawing.Point(22, 223);
+            this.tbTimeOut.Name = "tbTimeOut";
+            this.tbTimeOut.Size = new System.Drawing.Size(273, 29);
+            this.tbTimeOut.TabIndex = 18;
+            this.tbTimeOut.ValueChanged += new System.EventHandler(this.tbTimeOut_ValueChanged);
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.Silver;
             this.ClientSize = new System.Drawing.Size(807, 403);
+            this.Controls.Add(this.tbTimeOut);
+            this.Controls.Add(this.tbTimeIn);
+            this.Controls.Add(this.tbPlateNo);
             this.Controls.Add(this.button1);
             this.Controls.Add(this.tbSearch);
             this.Controls.Add(this.btnExport);
@@ -356,13 +351,10 @@
             this.Controls.Add(this.btnAdd);
             this.Controls.Add(this.btnClear);
             this.Controls.Add(this.panelOutput);
-            this.Controls.Add(this.tbTimeOut);
-            this.Controls.Add(this.tbTimeIn);
             this.Controls.Add(this.label2);
             this.Controls.Add(this.label1);
             this.Controls.Add(this.dataGridView1);
             this.Controls.Add(this.cbVehicle);
-            this.Controls.Add(this.tbPlateNo);
             this.Name = "Form1";
             this.Text = "Park&Go";
             this.Shown += new System.EventHandler(this.Form1_Shown);
@@ -390,8 +382,6 @@
         private System.Windows.Forms.Button btnUpdate;
         private System.Windows.Forms.Button btnExport;
         private System.Windows.Forms.TextBox tbSearch;
-        private System.Windows.Forms.TextBox tbTimeOut;
-        private System.Windows.Forms.TextBox tbTimeIn;
         private System.Windows.Forms.DataGridViewTextBoxColumn Column1;
         private System.Windows.Forms.DataGridViewTextBoxColumn Column2;
         private System.Windows.Forms.DataGridViewTextBoxColumn Column3;
@@ -399,6 +389,8 @@
         private System.Windows.Forms.DataGridViewTextBoxColumn colTimeIn;
         private System.Windows.Forms.DataGridViewTextBoxColumn colTimeOut;
         private System.Windows.Forms.Button button1;
+        private System.Windows.Forms.DateTimePicker tbTimeIn;
+        private System.Windows.Forms.DateTimePicker tbTimeOut;
     }
 }
 
